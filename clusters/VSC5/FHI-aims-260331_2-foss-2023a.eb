@@ -32,22 +32,34 @@ The source code must be downloaded manually from the FHI-aims club
 Access to the FHI-aims club requires a valid license and registration.
 Details on available license options and how to register to access
 FHI-aims club may be found at:
-https://fhi-aims.org/get-the-code-menu/get-the-code """
+https://fhi-aims.org/get-the-code-menu/get-the-code
 
-sources = ['%(namelower)s.%(version)s.tgz']
-checksums = ['b585299e21aab90b613aa97f48abd82b117feaa074367511ba55966f458cb49a']
+The code needs to be a tar archive, so either download it in archive format
+or compress it if you made local changes.
 
-builddependencies = [('CMake', '3.29.3')]
+EasyBuild will look for a file named `aims.tgz`.
+"""
+
+sources = ['aims.tgz']
+checksums = []
+
+builddependencies = [('CMake', '3.26.3'), ('HDF5', '1.14.0')]
 
 configopts = ' -DCMAKE_Fortran_COMPILER="$MPIF90" -DCMAKE_CXX_COMPILER="$MPICXX"  -DCMAKE_C_COMPILER="$MPICC" '
-configopts += ' -DLIBS="mkl_scalapack_lp64 mkl_blacs_intelmpi_lp64 mkl_intel_lp64 mkl_sequential mkl_core" '
-# configopts += ' -DLIB_PATHS="$SCALAPACK_LIB_DIR" '
-configopts += ' -DFortran_MIN_FLAGS="-O0 -fp-model precise" '
+configopts += ' -DLIBS="scalapack flexiblas" '
+configopts += ' -DCMAKE_Fortran_FLAGS="-O3 -mno-recip -ffree-line-length-none -fallow-argument-mismatch" '
+configopts += ' -DCMAKE_C_FLAGS="-O3 -std=gnu99" '
+configopts += ' -DCMAKE_CXX_FLAGS="-O3" '
+configopts += ' -DFortran_MIN_FLAGS="-O0 -fbacktrace -ffree-line-length-none" '
+configopts += ' -DUSE_MPI=ON '
+configopts += ' -DUSE_SCALAPACK=ON '
+configopts += ' -DUSE_LIBXC=ON '
+configopts += ' -DUSE_RLSY=ON '
 configopts += ' -DTARGET_NAME="aims.x" '
 
-postinstallcmds = ["cp -ar %(builddir)s/%(namelower)s.%(version)s/{CHANGELOG.md,doc} %(installdir)s/",
-                   "cp -ar %(builddir)s/%(namelower)s.%(version)s/{regression_tests,species_defaults} %(installdir)s/",
-                   "cp -ar %(builddir)s/%(namelower)s.%(version)s/{testcases,utilities} %(installdir)s/"]
+postinstallcmds = ["cp -ar %(builddir)s/{CHANGELOG.md,doc} %(installdir)s/",
+                   "cp -ar %(builddir)s/{regression_tests,species_defaults} %(installdir)s/",
+                   "cp -ar %(builddir)s/{testcases,utilities} %(installdir)s/"]
 
 sanity_check_paths = {
     'files': ['bin/aims.x'],
@@ -55,7 +67,7 @@ sanity_check_paths = {
 }
 
 sanity_check_commands = [
-    'aims.x --version &> /dev/null'
+    'mpirun aims.x --version &> /dev/null'
 ]
 
 moduleclass = 'chem'
