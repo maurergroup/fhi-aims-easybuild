@@ -1,0 +1,73 @@
+##
+# This file is an EasyBuild reciPY as per https://github.com/easybuilders/easybuild
+#
+# Authors::   Dugan Witherick (University of Warwick)
+# Updated to 240507
+# Help from the FHI-aims developers and Alexander Grund to move to oneAPI is greatly appreciated
+# J. Sassmannshausen (Imperial College London/UK)
+# Modified by Alexander Spears (@alexsp32) for foss toolchain
+##
+
+easyblock = 'CMakeMake'
+
+name = 'FHI-aims'
+version = '260331'
+
+homepage = 'https://fhi-aims.org/'
+description = """FHI-aims is an efficient, accurate all-electron,
+full-potential electronic structure code package for computational molecular
+and materials science (non-periodic and periodic systems). The code supports
+DFT (semilocal and hybrid) and many-body perturbation theory. FHI-aims is
+particularly efficient for molecular systems and nanostructures, while
+maintaining high numerical accuracy for all production tasks. Production
+calculations handle up to several thousand atoms and can efficiently use (ten)thousands of cores.
+"""
+
+toolchain = {'name': 'foss', 'version': '2024a'}
+toolchainopts = {'opt': True, 'precise': True, 'usempi': True}
+
+download_instructions = """
+The source code must be downloaded manually from the FHI-aims club
+(https://fhi-aims.org/get-the-code-menu/login).
+Access to the FHI-aims club requires a valid license and registration.
+Details on available license options and how to register to access
+FHI-aims club may be found at:
+https://fhi-aims.org/get-the-code-menu/get-the-code
+
+The code needs to be a tar archive, so either download it in archive format
+or compress it if you made local changes.
+
+EasyBuild will look for a file named `aims.tgz`.
+"""
+
+sources = ['aims.tgz']
+checksums = []
+
+builddependencies = [('CMake', '3.29.3'), ('HDF5', '1.14.5')]
+
+configopts = ' -DCMAKE_Fortran_COMPILER="$MPIF90" -DCMAKE_CXX_COMPILER="$MPICXX"  -DCMAKE_C_COMPILER="$MPICC" '
+configopts += ' -DLIBS="scalapack flexiblas" '
+configopts += ' -DCMAKE_Fortran_FLAGS="-O3 -mno-recip -ffree-line-length-none -fallow-argument-mismatch" '
+configopts += ' -DCMAKE_C_FLAGS="-O3 -std=gnu99" '
+configopts += ' -DCMAKE_CXX_FLAGS="-O3" '
+configopts += ' -DFortran_MIN_FLAGS="-O0 -fbacktrace -ffree-line-length-none" '
+configopts += ' -DUSE_MPI=ON '
+configopts += ' -DUSE_SCALAPACK=ON '
+configopts += ' -DUSE_LIBXC=ON '
+configopts += ' -DUSE_RLSY=ON '
+configopts += ' -DTARGET_NAME="aims.x" '
+
+postinstallcmds = ["cp -ar %(builddir)s/{CHANGELOG.md,doc} %(installdir)s/",
+                   "cp -ar %(builddir)s/{regression_tests,species_defaults} %(installdir)s/",
+                   "cp -ar %(builddir)s/{testcases,utilities} %(installdir)s/"]
+
+sanity_check_paths = {
+    'files': ['bin/aims.x'],
+    'dirs': [],
+}
+
+sanity_check_commands = [
+    'mpirun aims.x --version &> /dev/null'
+]
+
+moduleclass = 'chem'

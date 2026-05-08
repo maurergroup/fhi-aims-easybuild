@@ -44,6 +44,18 @@ module purge # Clear existing loaded modules
 module load EESSI-extend/2023.06-easybuild # Load EasyBuild module with EESSI support
 ```
 
+#### MUSICA
+
+Enter an interactive job:
+```bash
+salloc salloc -N1 --time=01:00:00 -p zen4_0768 # Change any of these as needed. Installation will take ~15 mins. 
+```
+
+Then run the following:
+```bash
+module load EESSI-extend/2025.06-easybuild # Load EasyBuild module with EESSI support
+```
+
 ### 4: Install using EasyBuild
 
 This should be the same for every system: 
